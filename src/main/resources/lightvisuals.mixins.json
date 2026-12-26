@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.lightvisuals.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BackgroundRendererMixin",
+    "ClientWorldSkyMixin",
+    "HeldItemRendererMixin",
+    "WeatherRenderingMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
