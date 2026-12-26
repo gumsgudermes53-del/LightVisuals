@@ -1,0 +1,12 @@
+src/main/resources/fabric.mod.json
+src/main/resources/lightvisuals.mixins.json
+src/main/java/com/lightvisuals/LightVisuals.java
+src/main/java/com/lightvisuals/Config.java
+src/main/java/com/lightvisuals/ui/SettingsScreen.java
+src/main/java/com/lightvisuals/render/HitParticles.java
+src/main/java/com/lightvisuals/render/TargetRing.java
+src/main/java/com/lightvisuals/render/WorldRenderer.java
+src/main/java/com/lightvisuals/mixin/BackgroundRendererMixin.java
+src/main/java/com/lightvisuals/mixin/ClientWorldSkyMixin.java
+src/main/java/com/lightvisuals/mixin/HeldItemRendererMixin.java
+src/main/java/com/lightvisuals/mixin/WeatherRenderingMixin.java
