@@ -1,0 +1,10 @@
+• java/com/lightvisuals/LightVisuals.java
+• java/com/lightvisuals/Config.java
+• java/com/lightvisuals/ui/SettingsScreen.java
+• java/com/lightvisuals/render/HitParticles.java
+• java/com/lightvisuals/render/TargetRing.java
+• java/com/lightvisuals/render/WorldRenderer.java
+• java/com/lightvisuals/mixin/BackgroundRendererMixin.java
+• java/com/lightvisuals/mixin/ClientWorldSkyMixin.java
+• java/com/lightvisuals/mixin/HeldItemRendererMixin.java
+• java/com/lightvisuals/mixin/WeatherRenderingMixin.java
