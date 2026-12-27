@@ -1,10 +1,35 @@
-• java/com/lightvisuals/LightVisuals.java
-• java/com/lightvisuals/Config.java
-• java/com/lightvisuals/ui/SettingsScreen.java
-• java/com/lightvisuals/render/HitParticles.java
-• java/com/lightvisuals/render/TargetRing.java
-• java/com/lightvisuals/render/WorldRenderer.java
-• java/com/lightvisuals/mixin/BackgroundRendererMixin.java
-• java/com/lightvisuals/mixin/ClientWorldSkyMixin.java
-• java/com/lightvisuals/mixin/HeldItemRendererMixin.java
-• java/com/lightvisuals/mixin/WeatherRenderingMixin.java
+package com.lightvisuals;
+
+import com.lightvisuals.render.WorldRenderer;
+import com.lightvisuals.ui.SettingsScreen;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
+
+public class LightVisuals implements ClientModInitializer {
+
+    public static KeyBinding openMenuKey;
+
+    @Override
+    public void onInitializeClient() {
+        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+            "key.lightvisuals.menu",
+            InputUtil.Type.KEYSYM,
+            GLFW.GLFW_KEY_RIGHT_SHIFT,
+            "category.lightvisuals"
+        ));
+
+        WorldRenderer.register();
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openMenuKey.wasPressed()) {
+                if (client.currentScreen == null) {
+                    client.setScreen(new SettingsScreen());
+                }
+            }
+        });
+    }
+}
