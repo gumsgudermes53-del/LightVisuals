@@ -1,12 +1,25 @@
-src/main/resources/fabric.mod.json
-src/main/resources/lightvisuals.mixins.json
-src/main/java/com/lightvisuals/LightVisuals.java
-src/main/java/com/lightvisuals/Config.java
-src/main/java/com/lightvisuals/ui/SettingsScreen.java
-src/main/java/com/lightvisuals/render/HitParticles.java
-src/main/java/com/lightvisuals/render/TargetRing.java
-src/main/java/com/lightvisuals/render/WorldRenderer.java
-src/main/java/com/lightvisuals/mixin/BackgroundRendererMixin.java
-src/main/java/com/lightvisuals/mixin/ClientWorldSkyMixin.java
-src/main/java/com/lightvisuals/mixin/HeldItemRendererMixin.java
-src/main/java/com/lightvisuals/mixin/WeatherRenderingMixin.java
+{
+  "schemaVersion": 1,
+  "id": "lightvisuals",
+  "version": "${version}",
+  "name": "LightVisuals",
+  "description": "Lightweight visual mod for mobile",
+  "authors": [
+    "LightVisuals"
+  ],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.lightvisuals.LightVisuals"
+    ]
+  },
+  "mixins": [
+    "lightvisuals.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
