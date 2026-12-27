@@ -1,82 +1,100 @@
 package com.lightvisuals.render;
 
-import com.lightvisuals.Config;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.WorldRenderContext;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Matrix4f;
 
-import java.util.Random;
+public final class TargetRing {
 
-public final class HitParticles {
+    private TargetRing() {}
 
-    private HitParticles() {}
+    private static final int SEGMENTS = 48;
 
-    private static final int MAX_PARTICLES = 15;
-    private static final Random RANDOM = new Random();
+    private static Entity target;
+    private static int life;
+    private static float rotation;
 
-    private static final float[] X = new float[MAX_PARTICLES];
-    private static final float[] Y = new float[MAX_PARTICLES];
-    private static final float[] VX = new float[MAX_PARTICLES];
-    private static final float[] VY = new float[MAX_PARTICLES];
-    private static final int[] LIFE = new int[MAX_PARTICLES];
-    private static final int[] COLOR = new int[MAX_PARTICLES];
+    public static void setTarget(Entity entity) {
+        if (!(entity instanceof PlayerEntity)) {
+            return;
+        }
+        target = entity;
+        life = 35;
+    }
 
-    private static final int[] PALETTE = {
-        0xFF55CCFF,
-        0xFF55FF88,
-        0xFFFFAA44,
-        0xFFFF55AA,
-        0xFFFFFFFF
-    };
+    public static void tick(MinecraftClient client) {
+        if (life > 0) {
+            life--;
+        }
 
-    public static void spawn(int centerX, int centerY) {
-        if (!Config.hitParticles) {
+        if (life <= 0 || target == null || target.isRemoved() || target.getWorld() != client.world) {
+            target = null;
+            life = 0;
             return;
         }
 
-        int spawned = 0;
-        for (int i = 0; i < MAX_PARTICLES && spawned < 6; i++) {
-            if (LIFE[i] <= 0) {
-                double angle = RANDOM.nextDouble() * Math.PI * 2.0;
-                float speed = 1.5f + RANDOM.nextFloat() * 2.5f;
-
-                X[i] = centerX;
-                Y[i] = centerY;
-                VX[i] = (float) Math.cos(angle) * speed;
-                VY[i] = (float) Math.sin(angle) * speed;
-                LIFE[i] = 18 + RANDOM.nextInt(8);
-                COLOR[i] = PALETTE[RANDOM.nextInt(PALETTE.length)];
-                spawned++;
-            }
+        rotation += 2.5f;
+        if (rotation >= 360.0f) {
+            rotation -= 360.0f;
         }
     }
 
-    public static void tick() {
-        for (int i = 0; i < MAX_PARTICLES; i++) {
-            if (LIFE[i] > 0) {
-                X[i] += VX[i];
-                Y[i] += VY[i];
-                VX[i] *= 0.92f;
-                VY[i] = VY[i] * 0.92f + 0.12f;
-                LIFE[i]--;
-            }
-        }
-    }
-
-    public static void render(DrawContext context) {
-        if (!Config.hitParticles) {
+    public static void render(WorldRenderContext context) {
+        if (target == null || life <= 0) {
             return;
         }
 
-        for (int i = 0; i < MAX_PARTICLES; i++) {
-            if (LIFE[i] > 0) {
-                int alpha = Math.min(255, LIFE[i] * 12);
-                int rgb = COLOR[i] & 0x00FFFFFF;
-                int argb = (alpha << 24) | rgb;
+        MatrixStack matrices = context.matrixStack();
+        VertexConsumerProvider consumers = context.consumers();
 
-                int px = Math.round(X[i]);
-                int py = Math.round(Y[i]);
-
-                context.fill(px - 2, py - 2, px + 2, py + 2, argb);
-            }
+        if (matrices == null || consumers == null) {
+            return;
         }
+
+        Vec3d camera = context.camera().getPos();
+        float radius = Math.max(0.65f, target.getWidth() * 0.75f);
+
+        float centerX = (float) (target.getX() - camera.x);
+        float centerY = (float) (target.getY() - camera.y) + 0.035f;
+        float centerZ = (float) (target.getZ() - camera.z);
+
+        float alpha = life / 35.0f;
+
+        matrices.push();
+        matrices.translate(centerX, centerY, centerZ);
+
+        VertexConsumer buffer = consumers.getBuffer(RenderLayer.getLines());
+        MatrixStack.Entry entry = matrices.peek();
+        Matrix4f matrix = entry.getPositionMatrix();
+
+        float start = (float) Math.toRadians(rotation);
+
+        for (int i = 0; i < SEGMENTS; i++) {
+            float angle1 = start + (float) (Math.PI * 2.0 * i / SEGMENTS);
+            float angle2 = start + (float) (Math.PI * 2.0 * (i + 1) / SEGMENTS);
+
+            float x1 = (float) Math.cos(angle1) * radius;
+            float z1 = (float) Math.sin(angle1) * radius;
+
+            float x2 = (float) Math.cos(angle2) * radius;
+            float z2 = (float) Math.sin(angle2) * radius;
+
+            buffer.vertex(matrix, x1, 0, z1)
+                .color(60, 190, 255, (int) (220 * alpha))
+                .normal(entry, 0, 1, 0);
+
+            buffer.vertex(matrix, x2, 0, z2)
+                .color(60, 190, 255, (int) (220 * alpha))
+                .normal(entry, 0, 1, 0);
+        }
+
+        matrices.pop();
     }
 }
